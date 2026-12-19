@@ -1,0 +1,55 @@
+{{- /* The whole exhibition as one page: entrance, then one story per section (weight order), each a horizontal wall.
+       Every URL renders this; (dict "start" …) says where it opens: "" entrance, a story, or a photo id.
+       Each slide carries the URL/title the address bar should show while it's on screen. */ -}}
+{{- $sections := site.Home.Sections.ByWeight -}}
+{{- $titles := slice }}{{ range $sections }}{{ $titles = $titles | append .Title }}{{ end -}}
+<main class="exhibition" data-start="{{ .start }}" data-url="{{ site.Home.RelPermalink }}" data-title="{{ site.Title }}">
+  <section class="entrance">
+    <h1>{{ site.Home.Params.entrance }}</h1>
+    <p class="ph-label">{{ delimit $titles "  ·  " }}</p>
+  </section>
+
+  {{- range $si, $s := $sections }}
+  {{- $photos := (index site.Data.photos.stories $s.Section).photos }}
+  {{- $last := eq (add $si 1) (len $sections) }}
+  <section class="story" data-story="{{ $s.Section }}">
+    <div class="strip">
+      <div class="slide" data-photo-index="-1" data-url="{{ $s.RelPermalink }}" data-title="{{ $s.Title }} · {{ site.Title }}">
+        <div class="title-card">
+          <h2 class="ph-title">{{ $s.Title }}</h2>
+          <p>{{ $s.Date.Format "2 January 2006" }} · {{ len $photos }} photographs</p>
+          <p class="hint">{{ if $last }}swipe along the wall{{ else }}swipe along the wall  ·  up or down for another story{{ end }}</p>
+        </div>
+      </div>
+
+      {{- range $i, $p := $photos }}
+      {{- $n := add $i 1 }}
+      {{- $url := printf "%s/" $p.slug | relURL }}
+      {{- $title := printf "%s %d · %s" $s.Title $n site.Title }}
+      {{- $note := index ($s.Params.notes | default dict) $p.name }}
+      {{- $wall := index ($s.Params.walls | default dict) $p.name }}
+      <div class="slide" data-photo-index="{{ $i }}" data-id="{{ $p.id }}" data-url="{{ $url }}" data-title="{{ $title }}">
+        <div class="frame"{{ with $note }} data-place="below"{{ end }}>
+          {{ partial "photography/plate.html" (dict "photo" $p) }}
+          <div class="label">
+            {{- with $note }}<div class="note ph-text">{{ . | markdownify }}</div>{{ end }}
+            <div class="cap ph-label">{{ $s.Title }}&nbsp; {{ $n }} / {{ len $photos }}</div>
+          </div>
+        </div>
+      </div>
+      {{- with $note }}
+      {{- /* the note moves here when there's no room next to its photo */}}
+      <div class="slide note-slide" data-photo-index="{{ $i }}" data-url="{{ $url }}" data-title="{{ $title }}" data-place="own slide" hidden>
+        <div class="wall-text ph-text"></div>
+      </div>
+      {{- end }}
+      {{- with $wall }}
+      <div class="slide" data-photo-index="{{ $i }}" data-url="{{ $url }}" data-title="{{ $title }}">
+        <div class="wall-text ph-text">{{ . | markdownify }}</div>
+      </div>
+      {{- end }}
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+</main>

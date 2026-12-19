@@ -1,0 +1,9 @@
+{{- /* Photo pages: "Colomos 6 · Colomos · Urban"; stories: "Colomos · Colomos · Urban". */ -}}
+{{- $t := site.Title -}}
+{{- if .Params.photo -}}
+  {{- $story := site.GetPage (printf "/%s" .Params.story) -}}
+  {{- $t = printf "%s %d · %s" $story.Title .Params.n site.Title -}}
+{{- else if not .IsHome -}}
+  {{- $t = printf "%s · %s" .Title site.Title -}}
+{{- end -}}
+{{- return $t -}}

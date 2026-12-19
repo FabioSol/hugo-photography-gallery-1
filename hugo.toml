@@ -1,0 +1,17 @@
+# hugo-photography-gallery-1: the Rooms theme. A site imports it and brings its own content:
+# content/<story>/_index.md, data/photos.json and static/photos/ (see README).
+[module]
+  [module.hugoVersion]
+    min = "0.146.0"
+  [[module.imports]]
+    path = "github.com/FabioSol/hugo-photography"
+
+# collection.json: what the index lists
+[outputFormats.collection]
+  mediaType = "application/json"
+  baseName = "collection"
+  isPlainText = true
+  notAlternative = true
+
+[outputs]
+  home = ["html", "collection"]

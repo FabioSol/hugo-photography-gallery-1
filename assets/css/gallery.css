@@ -1,0 +1,61 @@
+/* gallery-1: Rooms. Stories stack vertically (the page itself scrolls, so mobile browser bars can hide);
+   inside a story you swipe along the wall. */
+html { scroll-snap-type: y mandatory; }
+body { overscroll-behavior: none; }
+
+/* Every vertical stop is one full screen and snaps */
+.entrance, .story { height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; position: relative; }
+
+/* Entrance: the viewer's first gesture is a swipe up, which hides Safari's bars before the first photo */
+.entrance { display: grid; place-content: center; text-align: center; padding: var(--g); }
+.entrance h1 { font-weight: 400; font-size: clamp(15px, 2.4vw, 20px); letter-spacing: .3em; text-transform: uppercase; margin: 0 0 .6em; }
+
+/* --gy: wall above/below the photo; --gy-bottom leaves room for the counter under it. Landscape phones have no height to spare. */
+.story { --gy: var(--g); --gy-bottom: max(var(--g), 28px); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .story { --gy: 8px; --gy-bottom: max(8px, env(safe-area-inset-bottom)); }
+}
+.strip { height: 100%; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.strip::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100vw; height: 100%; scroll-snap-align: center; display: grid; place-items: center;
+  padding: var(--gy) max(var(--g), env(safe-area-inset-right)) var(--gy-bottom) max(var(--g), env(safe-area-inset-left)); }
+
+.title-card { text-align: center; }
+.title-card h2 { margin-bottom: .4em; }
+.title-card p { margin: 0; color: var(--faint); }
+.title-card .hint { font-size: 11px; letter-spacing: .1em; margin-top: 2em; }
+
+/* The photo: as large as fits the screen, never cropped */
+.story .plate { width: min(calc(100vw - 2 * var(--g) - env(safe-area-inset-left) - env(safe-area-inset-right)),
+  calc((100dvh - var(--gy) - var(--gy-bottom)) * var(--r))); }
+
+/* Label: the counter (and a note, when it fits) attached to the photo like a museum label.
+   Default: counter under the bottom-right corner, 10px away. */
+.frame { position: relative; }
+.label { position: absolute; right: 0; top: calc(100% + 10px); }
+.cap { white-space: nowrap; opacity: 0; transition: opacity .8s; pointer-events: none; }
+.story.show .cap { opacity: 1; transition-duration: .2s; }
+.note { max-width: 34em; }
+.label .note { display: none; }
+/* below: the label joins the flow under the photo, note left and counter right, as wide as the photo */
+.frame[data-place=below] .label { position: static; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+  margin-top: 14px; width: 0; min-width: 100%; }
+.frame[data-place=below] .note { display: block; }
+/* beside: the label sits in the side wall, bottom-aligned with the photo */
+.frame[data-place=beside] .label { top: auto; right: auto; bottom: 0; left: calc(100% + 24px); width: var(--beside-w);
+  display: flex; flex-direction: column; gap: 12px; }
+.frame[data-place=beside] .note { display: block; }
+/* landscape phones, counter alone: it runs up the photo's right edge (no room below) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .frame:not([data-place=below]):not([data-place=beside]) .label { top: auto; right: auto; bottom: 0; left: calc(100% + 10px);
+    writing-mode: vertical-rl; transform: rotate(180deg); }
+}
+
+/* Text on its own slide: a wall text between photos, or a note that had no room next to its photo */
+.wall-text { max-width: 34em; max-height: 100%; overflow-y: auto; }
+.wall-text .cap { margin-top: 1.4em; }
+
+/* ?debug=1: where each note was placed */
+.debug .frame[data-place]::after, .debug .note-slide::after { content: attr(data-place); position: absolute; top: 6px; left: 6px;
+  background: #000b; color: #fff; font: 10px/1 ui-monospace, monospace; padding: 4px 6px; border-radius: 3px; }
+.debug .note-slide { position: relative; }

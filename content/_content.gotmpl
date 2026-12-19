@@ -1,0 +1,13 @@
+{{- /* One page per photo, so each has its own link and link preview: /<story>-<number>/ (e.g. /colomos-1974/).
+       Each is the whole exhibition, opened at that photo. Slugs use the camera's file number so links stay stable
+       when photos are added or reordered. */ -}}
+{{- range $story, $s := .Site.Data.photos.stories -}}
+  {{- range $i, $p := $s.photos -}}
+    {{- $.AddPage (dict
+        "path" $p.slug
+        "kind" "page"
+        "title" $p.slug
+        "params" (dict "photo" $p.id "story" $story "n" (add $i 1))
+        ) -}}
+  {{- end -}}
+{{- end -}}

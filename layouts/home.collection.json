@@ -1,0 +1,9 @@
+{{- /* collection.json: what the index lists. */ -}}
+{{- $stories := slice -}}
+{{- range .Sections.ByWeight -}}
+  {{- $photos := (index site.Data.photos.stories .Section).photos -}}
+  {{- $stories = $stories | append (dict "title" .Title "date" (.Date.Format "2006-01-02") "url" .Permalink "photos" (len $photos)) -}}
+{{- end -}}
+{{- $c := partial "photography/photo.html" site.Params.cover -}}
+{{- $cover := dict "url" (printf "photos/%s-1000.webp" $c.id | absURL) "w" $c.w "h" $c.h "color" $c.color -}}
+{{- dict "title" site.Title "url" .Permalink "cover" $cover "stories" $stories | jsonify (dict "indent" "  ") -}}
