@@ -14,7 +14,7 @@ note was placed; `?slow=1` delays sharp images to judge the loading.
 | What | Where |
 |---|---|
 | Entrance text | `content/_index.md`: `entrance: …` |
-| Stories (order, title, date, texts) | `content/<story>/_index.md`: `weight`, `title`, `date`, `notes` (about one photo, keyed by photo name), `walls` (a text on its own slide after a photo) |
+| Stories (order, title, date, texts) | `content/<story>/_index.md`: `weight`, `title`, `date` (optional: leave it out and the title card shows only the photo count), `notes` (about one photo, keyed by photo name), `walls` (a text on its own slide after a photo) |
 | Photos | `data/photos.json` + `static/photos/`, in the hugo-photography manifest format |
 | Link preview of the front page | `params.cover` (a photo id) |
 

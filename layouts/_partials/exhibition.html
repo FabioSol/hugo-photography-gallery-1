@@ -17,7 +17,7 @@
       <div class="slide" data-photo-index="-1" data-url="{{ $s.RelPermalink }}" data-title="{{ $s.Title }} · {{ site.Title }}">
         <div class="title-card">
           <h2 class="ph-title">{{ $s.Title }}</h2>
-          <p>{{ $s.Date.Format "2 January 2006" }} · {{ len $photos }} photographs</p>
+          <p>{{ if not $s.Date.IsZero }}{{ $s.Date.Format "2 January 2006" }} · {{ end }}{{ len $photos }} photographs</p>
           <p class="hint">{{ if $last }}swipe along the wall{{ else }}swipe along the wall  ·  up or down for another story{{ end }}</p>
         </div>
       </div>

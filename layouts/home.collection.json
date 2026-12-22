@@ -2,7 +2,9 @@
 {{- $stories := slice -}}
 {{- range .Sections.ByWeight -}}
   {{- $photos := (index site.Data.photos.stories .Section).photos -}}
-  {{- $stories = $stories | append (dict "title" .Title "date" (.Date.Format "2006-01-02") "url" .Permalink "photos" (len $photos)) -}}
+  {{- $st := dict "title" .Title "url" .Permalink "photos" (len $photos) -}}
+  {{- if not .Date.IsZero }}{{ $st = merge $st (dict "date" (.Date.Format "2006-01-02")) }}{{ end -}}
+  {{- $stories = $stories | append $st -}}
 {{- end -}}
 {{- $c := partial "photography/photo.html" site.Params.cover -}}
 {{- $cover := dict "url" (printf "photos/%s-1000.webp" $c.id | absURL) "w" $c.w "h" $c.h "color" $c.color -}}
