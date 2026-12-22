@@ -59,3 +59,6 @@ body { overscroll-behavior: none; }
 .debug .frame[data-place]::after, .debug .note-slide::after { content: attr(data-place); position: absolute; top: 6px; left: 6px;
   background: #000b; color: #fff; font: 10px/1 ui-monospace, monospace; padding: 4px 6px; border-radius: 3px; }
 .debug .note-slide { position: relative; }
+
+/* Title cards on narrow phones: even line lengths, no one-word last line */
+.title-card h2, .title-card p { text-wrap: balance; }
