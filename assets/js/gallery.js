@@ -2,6 +2,7 @@
 // and keeps the address bar on the current photo. ?debug=1 tags where each note was placed.
 import { loadAround } from "js/photography/plate.js";
 import { follow } from "js/photography/follow.js";
+import { zoomable } from "js/photography/zoom.js";
 
 const q = new URLSearchParams(location.search);
 if (q.get("debug")) document.documentElement.classList.add("debug");
@@ -18,6 +19,9 @@ let here = null;               // the story on screen (null = the entrance)
 const stories = [...root.querySelectorAll(".story")].map(story => {
   const strip = story.querySelector(".strip");
   const plates = [...story.querySelectorAll(".plate")];
+  // pinch / double-tap zooms a photo inside its frame; while zoomed, swiping along the wall pauses
+  const zooms = plates.map(pl => zoomable(pl, { onChange: z => { strip.style.overflowX = z ? "hidden" : ""; } }));
+  const unzoom = (except = null) => zooms.forEach((z, k) => { if (plates[k] !== except) z.reset(); });
   const placed = [...story.querySelectorAll(".frame")].filter(f => f.querySelector(".note")).map(frame => {
     const slide = frame.closest(".slide");
     const noteSlide = slide.nextElementSibling;
@@ -31,12 +35,13 @@ const stories = [...root.querySelectorAll(".story")].map(story => {
     if (resizing) return;
     story.classList.add("show"); clearTimeout(t); t = setTimeout(() => story.classList.remove("show"), 1500);
     const slide = current();
+    if (slide !== last) unzoom(slide?.querySelector(".plate"));   // moved on: the previous photo zooms back out
     last = slide;
     loadAround(plates, Number(slide?.dataset.photoIndex ?? 0));
     if (slide && onScreen(story)) follow(slide.dataset.url, slide.dataset.title);
   };
   strip.addEventListener("scroll", update, { passive: true });
-  return { story, strip, plates, placed, visible, current, update, last: () => last };
+  return { story, strip, plates, placed, visible, current, update, unzoom, last: () => last };
 });
 
 /* Where does each note go? Beside (side wall >= 200px and the note no taller than the photo),
@@ -109,15 +114,17 @@ addEventListener("scroll", () => {
 // A width change (rotation) moves everything: re-anchor on the remembered story and slide. A height-only change is
 // Safari's bars collapsing or growing mid-swipe: scroll snapping handles it, and re-anchoring would yank the viewer
 // back to where the swipe started.
-let rt, lastWidth = innerWidth;
+// The layout width (not innerWidth): pinch-zoom on iPhone changes innerWidth, and must never look like a rotation.
+const width = () => document.documentElement.clientWidth;
+let rt, lastWidth = width();
 addEventListener("resize", () => {
-  const rotated = innerWidth !== lastWidth;
-  if (rotated) resizing = true;
+  const rotated = width() !== lastWidth;
+  if (rotated) { resizing = true; stories.forEach(s => s.unzoom()); }
   clearTimeout(rt);
   rt = setTimeout(() => {
     layout();                                   // re-place notes; restores each story's slide
     if (rotated) {
-      lastWidth = innerWidth;
+      lastWidth = width();
       scrollTo(0, here ? here.offsetTop : 0);   // and the story itself, now that heights changed
       requestAnimationFrame(() => requestAnimationFrame(() => { resizing = false; }));
     }
